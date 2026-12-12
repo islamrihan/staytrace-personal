@@ -1,0 +1,66 @@
+name: Build iPhone app (free personal testing)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: iphone-personal-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    env:
+      CI: 'true'
+      FLUTTER_SUPPRESS_ANALYTICS: 'true'
+    steps:
+      - name: Get app source
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Install pinned Flutter SDK from its official repository
+        shell: bash
+        run: |
+          git clone --depth 1 --branch 3.50.3 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+
+      - name: Prepare Flutter and dependencies
+        shell: bash
+        run: |
+          flutter --disable-analytics
+          dart --disable-analytics
+          flutter --version
+          xcodebuild -version
+          flutter precache --ios
+          flutter pub get
+
+      - name: Run core evidence tests
+        run: dart test test/core_test.dart test/file_observation_test.dart
+
+      - name: Analyse mobile source
+        run: flutter analyze --no-pub lib test
+
+      - name: Compile release app without Apple signing credentials
+        run: flutter build ios --release --no-codesign --build-number=${{ github.run_number }}
+
+      - name: Package unsigned IPA for personal sideloading
+        shell: bash
+        run: |
+          test -d build/ios/iphoneos/Runner.app
+          mkdir -p build/sideload/Payload
+          ditto build/ios/iphoneos/Runner.app build/sideload/Payload/Runner.app
+          cd build/sideload
+          /usr/bin/zip -qry ../StayTrace-unsigned.ipa Payload
+
+      - name: Save downloadable iPhone app
+        uses: actions/upload-artifact@v7
+        with:
+          name: StayTrace-iPhone
+          path: build/StayTrace-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 7
