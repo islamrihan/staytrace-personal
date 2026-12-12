@@ -4,9 +4,12 @@ import 'models.dart';
 List<Visit> reconstruct(List<Observation> input, {int longGapDays = 30}) {
   final sorted = {for (final o in input) o.id: o}.values.toList()
     ..sort((a, b) {
-      if (a.instant == null)
+      if (a.instant == null) {
         return b.instant == null ? a.id.compareTo(b.id) : 1;
-      if (b.instant == null) return -1;
+      }
+      if (b.instant == null) {
+        return -1;
+      }
       final order = a.instant!.compareTo(b.instant!);
       return order == 0 ? a.id.compareTo(b.id) : order;
     });
@@ -19,7 +22,9 @@ List<Visit> reconstruct(List<Observation> input, {int longGapDays = 30}) {
   final visits = <Visit>[];
   var group = <Observation>[];
   void flush() {
-    if (group.isEmpty) return;
+    if (group.isEmpty) {
+      return;
+    }
     final dates = group.map((o) => o.calendarDate).toList()..sort();
     final issues = <String>{
       'Photo evidence alone leaves arrival and departure unknown and does not prove continuous presence.',
@@ -56,8 +61,9 @@ List<Visit> reconstruct(List<Observation> input, {int longGapDays = 30}) {
         ? Duration.zero
         : o.instant!.difference(previous!.instant!);
     if (group.isNotEmpty &&
-        (group.last.code != o.code || gap > Duration(days: longGapDays)))
+        (group.last.code != o.code || gap > Duration(days: longGapDays))) {
       flush();
+    }
     group.add(o);
     previous = o;
   }
@@ -72,7 +78,9 @@ List<Visit> visibleVisits(TravelData data) {
   for (final v in data.reviews) {
     for (final id in v.evidenceIds) {
       final o = data.observations[id];
-      if (o != null) claimedAssets.add(o.assetId);
+      if (o != null) {
+        claimedAssets.add(o.assetId);
+      }
     }
   }
   final activeIds = data.active.map((o) => o.id).toSet();
@@ -119,8 +127,9 @@ List<Visit> visibleVisits(TravelData data) {
     if (furthest != null && visit.start.compareTo(furthest.end) <= 0) {
       overlapping.addAll([furthest.id, visit.id]);
     }
-    if (furthest == null || visit.end.compareTo(furthest.end) > 0)
+    if (furthest == null || visit.end.compareTo(furthest.end) > 0) {
       furthest = visit;
+    }
   }
   return result
       .map(
@@ -138,8 +147,9 @@ List<Visit> visibleVisits(TravelData data) {
 List<Visit> splitVisit(Visit visit, String firstDayOfSecond, TravelData data) {
   if (!validDay(firstDayOfSecond) ||
       firstDayOfSecond.compareTo(visit.start) <= 0 ||
-      firstDayOfSecond.compareTo(visit.end) > 0)
+      firstDayOfSecond.compareTo(visit.end) > 0) {
     throw ArgumentError('Split must fall after start and on/before end.');
+  }
   final before = day(
     DateTime.parse(firstDayOfSecond).subtract(const Duration(days: 1)),
   );
@@ -203,8 +213,9 @@ List<Visit> splitVisit(Visit visit, String firstDayOfSecond, TravelData data) {
 }
 
 Visit mergeVisits(Visit a, Visit b) {
-  if (a.code != b.code)
+  if (a.code != b.code) {
     throw ArgumentError('Only matching countries can be merged.');
+  }
   final first = a.start.compareTo(b.start) <= 0 ? a : b;
   final last = a.end.compareTo(b.end) >= 0 ? a : b;
   return Visit(

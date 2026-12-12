@@ -9,7 +9,9 @@ class LocalStore {
   final Directory directory;
   LocalStore(this.directory);
   Future<List<File>> _files() async {
-    if (!await directory.exists()) return [];
+    if (!await directory.exists()) {
+      return [];
+    }
     final files = await directory
         .list()
         .where(
@@ -24,7 +26,9 @@ class LocalStore {
 
   Future<TravelData> load() async {
     final files = await _files();
-    if (files.isEmpty) return TravelData();
+    if (files.isEmpty) {
+      return TravelData();
+    }
     final text = await files.first.readAsString();
     return Isolate.run(() => TravelData.fromJson(jsonDecode(text)));
   }

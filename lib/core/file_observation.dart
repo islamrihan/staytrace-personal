@@ -52,17 +52,23 @@ Observation fileObservation(Map<String, dynamic> file, CountryLookup lookup) {
       }
     }
   }
-  if (instant == null)
+  if (instant == null) {
     issues.add(
       'Original capture date missing or invalid. File modification date was not substituted.',
     );
-  if (file['error'] != null)
+  }
+  if (file['error'] != null) {
     issues.add('Metadata could not be read: ${file['error']}');
+  }
   final lat = (raw['latitude'] as num?)?.toDouble(),
       lon = (raw['longitude'] as num?)?.toDouble();
   var country = const CountryMatch(null, null, 'GPS metadata missing');
-  if (lat != null && lon != null) country = lookup.lookup(lat, lon);
-  if (country.issue != null) issues.add(country.issue!);
+  if (lat != null && lon != null) {
+    country = lookup.lookup(lat, lon);
+  }
+  if (country.issue != null) {
+    issues.add(country.issue!);
+  }
   return Observation(
     assetId: file['reference'],
     timestampSource: 'EXIF DateTimeOriginal in selected file',

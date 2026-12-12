@@ -116,24 +116,28 @@ class _TravelHomeState extends State<TravelHome> {
       error =
           'Could not load local data: $e. Existing files have been retained.';
     }
-    if (mounted) setState(() => loading = false);
+    if (mounted) {
+      setState(() => loading = false);
+    }
   }
 
   void notify(String text) {
-    if (mounted)
+    if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+    }
   }
 
   Future<bool> persist(TravelData next) async {
     try {
       final nextVisits = await Isolate.run(() => visibleVisits(next));
       await store!.save(next);
-      if (mounted)
+      if (mounted) {
         setState(() {
           data = next;
           visits = nextVisits;
           visitPage = 0;
         });
+      }
       return true;
     } catch (e) {
       notify('Could not save changes: $e. Previous results retained.');
@@ -154,9 +158,13 @@ class _TravelHomeState extends State<TravelHome> {
     scanner = PhotoScanner();
     try {
       final scanned = await scanner!.scan(start, end, lookup!, (p) {
-        if (mounted) setState(() => progress = p);
+        if (mounted) {
+          setState(() => progress = p);
+        }
       }, allDates: allDates);
-      if (mounted) setState(() => scanner = null);
+      if (mounted) {
+        setState(() => scanner = null);
+      }
       final evidenceDays =
           scanned.observations
               .map((o) => o.calendarDate)
@@ -176,15 +184,21 @@ class _TravelHomeState extends State<TravelHome> {
         observationIds: scanned.observations.map((o) => o.id).toList(),
       );
       if (await persist(data.addScan(snapshot, scanned.observations))) {
-        if (mounted) setState(() => results = true);
+        if (mounted) {
+          setState(() => results = true);
+        }
       }
     } on ScanCancelled {
       notify('Scan cancelled. Previous results retained.');
     } catch (e) {
-      if (mounted) setState(() => error = 'Scan could not finish: $e');
+      if (mounted) {
+        setState(() => error = 'Scan could not finish: $e');
+      }
     } finally {
       scanner = null;
-      if (mounted) setState(() => busy = false);
+      if (mounted) {
+        setState(() => busy = false);
+      }
     }
   }
 
@@ -195,7 +209,7 @@ class _TravelHomeState extends State<TravelHome> {
       firstDate: DateTime(1900),
       lastDate: DateTime.now(),
     );
-    if (date != null && mounted)
+    if (date != null && mounted) {
       setState(() {
         if (isStart) {
           start = date;
@@ -203,6 +217,7 @@ class _TravelHomeState extends State<TravelHome> {
           end = date;
         }
       });
+    }
   }
 
   Future<void> changeReviews(
@@ -212,7 +227,9 @@ class _TravelHomeState extends State<TravelHome> {
   ) async {
     setState(() => busy = true);
     await persist(data.replaceReviews(remove, add, action));
-    if (mounted) setState(() => busy = false);
+    if (mounted) {
+      setState(() => busy = false);
+    }
   }
 
   Future<void> edit([Visit? visit]) async {
@@ -231,10 +248,11 @@ class _TravelHomeState extends State<TravelHome> {
         observedEnd: dates.isEmpty ? null : dates.last,
       ),
     );
-    if (edited != null)
+    if (edited != null) {
       await changeReviews(visit == null ? [] : [visit], [
         edited,
       ], 'Edit/confirm visit');
+    }
   }
 
   Future<void> split(Visit visit) async {
@@ -245,7 +263,9 @@ class _TravelHomeState extends State<TravelHome> {
       lastDate: DateTime.parse(visit.end),
       helpText: 'First day of the second record (estimated)',
     );
-    if (date == null) return;
+    if (date == null) {
+      return;
+    }
     await changeReviews(
       [visit],
       splitVisit(visit, day(date), data),
@@ -286,7 +306,9 @@ class _TravelHomeState extends State<TravelHome> {
         ...utf8.encode(observationsCsv(visits, data)),
       ], flush: true);
       await backup.writeAsString(jsonEncode(data.toJson()), flush: true);
-      if (!buttonContext.mounted) return;
+      if (!buttonContext.mounted) {
+        return;
+      }
       final box = buttonContext.findRenderObject() as RenderBox;
       await SharePlus.instance.share(
         ShareParams(
@@ -302,7 +324,9 @@ class _TravelHomeState extends State<TravelHome> {
     } catch (e) {
       notify('Export failed: $e');
     } finally {
-      if (mounted) setState(() => busy = false);
+      if (mounted) {
+        setState(() => busy = false);
+      }
     }
   }
 
@@ -710,10 +734,18 @@ class _TravelHomeState extends State<TravelHome> {
         ],
       ),
     );
-    if (!mounted) return;
-    if (action == 'edit') await edit(v);
-    if (action == 'split') await split(v);
-    if (action == 'merge') await merge(v, next!);
+    if (!mounted) {
+      return;
+    }
+    if (action == 'edit') {
+      await edit(v);
+    }
+    if (action == 'split') {
+      await split(v);
+    }
+    if (action == 'merge') {
+      await merge(v, next!);
+    }
   }
 }
 
@@ -849,8 +881,9 @@ class _EditVisitDialogState extends State<EditVisitDialog> {
                 labelText: 'Start date (YYYY-MM-DD)',
               ),
               onChanged: (_) {
-                if (startStatus == DateStatus.observed)
+                if (startStatus == DateStatus.observed) {
                   setState(() => startStatus = DateStatus.estimated);
+                }
               },
             ),
             const SizedBox(height: 12),
@@ -866,8 +899,9 @@ class _EditVisitDialogState extends State<EditVisitDialog> {
                 labelText: 'End date (YYYY-MM-DD)',
               ),
               onChanged: (_) {
-                if (endStatus == DateStatus.observed)
+                if (endStatus == DateStatus.observed) {
                   setState(() => endStatus = DateStatus.estimated);
+                }
               },
             ),
             const SizedBox(height: 12),

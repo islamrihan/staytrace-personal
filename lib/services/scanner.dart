@@ -19,7 +19,9 @@ class PhotoScanner {
   bool _cancelled = false;
   void cancel() => _cancelled = true;
   void _check() {
-    if (_cancelled) throw ScanCancelled();
+    if (_cancelled) {
+      throw ScanCancelled();
+    }
   }
 
   static const permission = PermissionRequestOption(
@@ -40,10 +42,11 @@ class PhotoScanner {
       requestOption: permission,
     );
     _check();
-    if (!access.hasAccess)
+    if (!access.hasAccess) {
       throw StateError(
         'Photo access was denied. Enable it in system settings.',
       );
+    }
     final filter = FilterOptionGroup(
       createTimeCond: DateTimeCond(
         ignore: allDates,
@@ -78,10 +81,14 @@ class PhotoScanner {
         filterOption: filter,
       );
       _check();
-      if (assets.isEmpty) break;
+      if (assets.isEmpty) {
+        break;
+      }
       for (final asset in assets) {
         _check();
-        if (!seen.add(asset.id)) continue;
+        if (!seen.add(asset.id)) {
+          continue;
+        }
         final issues = <String>[
           'Library creation date; original EXIF capture date and timezone not verified',
           'Calendar day uses scan-device timezone; compare original local travel dates',
@@ -126,8 +133,12 @@ class PhotoScanner {
           );
         }
         _check();
-        if (match.issue != null) issues.add(match.issue!);
-        if (match.code != null) resolved++;
+        if (match.issue != null) {
+          issues.add(match.issue!);
+        }
+        if (match.code != null) {
+          resolved++;
+        }
         final local = date?.toLocal();
         if (local != null && (local.hour < 2 || local.hour >= 22)) {
           issues.add(
@@ -155,7 +166,9 @@ class PhotoScanner {
         onProgress(ScanProgress(analysed, gps, resolved, total));
         await Future<void>.delayed(Duration.zero);
       }
-      if (assets.length < 200) break;
+      if (assets.length < 200) {
+        break;
+      }
     }
     // Library may change during pagination. Never claim the scan is complete
     // merely because the number processed happens to equal the initial count.
@@ -163,10 +176,11 @@ class PhotoScanner {
       requestOption: permission,
     );
     _check();
-    if (!finalAccess.hasAccess)
+    if (!finalAccess.hasAccess) {
       throw StateError(
         'Photo permission changed during scanning. Please rescan.',
       );
+    }
     return ScanResult(
       observations,
       access == PermissionState.limited ||

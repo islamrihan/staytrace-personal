@@ -3,21 +3,23 @@ import 'models.dart';
 
 // Quoting handles commas/newlines; prefix spreadsheet formulas in all textual
 // cells, including asset identifiers and user notes. UTF-8 BOM added by writer.
-String csv(List<List<Object?>> rows) =>
-    rows
-        .map(
-          (row) => row
-              .map((value) {
-                var text = value?.toString() ?? '';
-                if (value is String &&
-                    RegExp(r'^\s*[=+@\-\t\r]').hasMatch(text))
-                  text = "'$text";
-                return '"${text.replaceAll('"', '""')}"';
-              })
-              .join(','),
-        )
-        .join('\r\n') +
-    '\r\n';
+String csv(List<List<Object?>> rows) {
+  final content = rows
+      .map(
+        (row) => row
+            .map((value) {
+              var text = value?.toString() ?? '';
+              if (value is String &&
+                  RegExp(r'^\s*[=+@\-\t\r]').hasMatch(text)) {
+                text = "'$text";
+              }
+              return '"${text.replaceAll('"', '""')}"';
+            })
+            .join(','),
+      )
+      .join('\r\n');
+  return '$content\r\n';
+}
 
 String historyCsv(List<Visit> visits, TravelData data) => csv([
   [

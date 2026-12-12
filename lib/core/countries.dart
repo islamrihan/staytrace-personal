@@ -74,8 +74,9 @@ class CountryLookup {
         longitude.abs() > 180) {
       return const CountryMatch(null, null, 'Invalid GPS coordinates');
     }
-    if (latitude.abs() > 85)
+    if (latitude.abs() > 85) {
       return const CountryMatch(null, null, 'Polar location requires review');
+    }
     final candidates =
         _grid['${(longitude / 5).floor()},${(latitude / 5).floor()}'] ?? [];
     final matches = <_Polygon>[];
@@ -87,14 +88,17 @@ class CountryLookup {
           'Within 5 km of a generalized boundary or coastline',
         );
       }
-      if (p.contains(longitude, latitude)) matches.add(p);
+      if (p.contains(longitude, latitude)) {
+        matches.add(p);
+      }
     }
-    if (matches.length != 1)
+    if (matches.length != 1) {
       return const CountryMatch(
         null,
         null,
         'Ocean, unmatched or ambiguous country',
       );
+    }
     final match = matches.single;
     if (match.disputed || match.code == null) {
       return const CountryMatch(
@@ -121,14 +125,17 @@ class _Polygon {
     maxY = points.map((v) => v.$2).reduce(math.max);
   }
   bool contains(double x, double y) {
-    if (x < minX || x > maxX || y < minY || y > maxY) return false;
+    if (x < minX || x > maxX || y < minY || y > maxY) {
+      return false;
+    }
     bool inside(List<(double, double)> ring) {
       var result = false;
       for (var i = 0, j = ring.length - 1; i < ring.length; j = i++) {
         final (xi, yi) = ring[i];
         final (xj, yj) = ring[j];
-        if ((yi > y) != (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi)
+        if ((yi > y) != (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) {
           result = !result;
+        }
       }
       return result;
     }
@@ -141,8 +148,9 @@ class _Polygon {
     if (x < minX - 5 / scaleX ||
         x > maxX + 5 / scaleX ||
         y < minY - 5 / 110.57 ||
-        y > maxY + 5 / 110.57)
+        y > maxY + 5 / 110.57) {
       return false;
+    }
     for (final ring in rings) {
       for (var i = 0, j = ring.length - 1; i < ring.length; j = i++) {
         final ax = (ring[j].$1 - x) * scaleX, ay = (ring[j].$2 - y) * 110.57;
@@ -151,8 +159,9 @@ class _Polygon {
         final t = length == 0
             ? 0.0
             : (-(ax * dx + ay * dy) / length).clamp(0.0, 1.0);
-        if (math.pow(ax + t * dx, 2) + math.pow(ay + t * dy, 2) <= 25)
+        if (math.pow(ax + t * dx, 2) + math.pow(ay + t * dy, 2) <= 25) {
           return true;
+        }
       }
     }
     return false;

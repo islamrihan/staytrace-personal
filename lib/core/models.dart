@@ -283,8 +283,9 @@ class TravelData {
     'edits': edits,
   };
   factory TravelData.fromJson(Map<String, dynamic> j) {
-    if (j['schema'] != 1)
+    if (j['schema'] != 1) {
       throw const FormatException('Unsupported data version');
+    }
     final os = (j['observations'] as List).map((v) => Observation.fromJson(v));
     return TravelData(
       observations: {for (final o in os) o.id: o},
