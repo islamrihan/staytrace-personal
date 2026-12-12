@@ -36,7 +36,7 @@ The optional `StayTrace-iPhone-source.zip` is a copy of the prepared source for 
 5. If a step goes red, open that step and share its error text. Do not enter payment details to work around a build failure.
 6. After success, scroll to **Artifacts** and download **StayTrace-iPhone**. This ZIP contains **StayTrace-unsigned.ipa**.
 
-No Apple ID, Apple password, signing certificate, App Store Connect key or photos are needed by this GitHub workflow. It publishes only a downloadable build artifact, not an App Store app or public release. The first cloud run has not yet been performed in this local environment.
+No Apple ID, Apple password, signing certificate, App Store Connect key or photos are needed by this GitHub workflow. It publishes only a downloadable build artifact, not an App Store app or public release. A cloud release build passed the 27 tests, full Flutter static analysis and iPhone compilation on 12 December 2026: https://github.com/islamrihan/staytrace-personal/actions/runs/48978446814. The resulting unsigned IPA still needs personal signing/installing and a real-device permission/scan check.
 
 ## Stage 3 — AltStore Classic
 
