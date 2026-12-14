@@ -1,6 +1,7 @@
 import 'models.dart';
 
-/// Groups evidence, never infers continuity, entry, exit or personal presence.
+/// Groups consecutive known-country observations, regardless of photo gaps.
+/// A range summarises evidence; continuity, entry and exit remain unconfirmed.
 List<Visit> reconstruct(List<Observation> input, {int longGapDays = 30}) {
   final sorted = {for (final o in input) o.id: o}.values.toList()
     ..sort((a, b) {
@@ -21,6 +22,7 @@ List<Visit> reconstruct(List<Observation> input, {int longGapDays = 30}) {
   }
   final visits = <Visit>[];
   var group = <Observation>[];
+  var groupIssues = <String>{};
   void flush() {
     if (group.isEmpty) {
       return;
@@ -30,6 +32,7 @@ List<Visit> reconstruct(List<Observation> input, {int longGapDays = 30}) {
       'Photo evidence alone leaves arrival and departure unknown and does not prove continuous presence.',
       'GPS metadata does not establish who travelled.',
       ...group.expand((o) => o.issues),
+      ...groupIssues,
       if (group.length == 1) 'Single observation: sparse evidence',
       if (group.any((o) => dayCountries[o.calendarDate]!.length > 1))
         'Multiple countries observed on the same calendar day; review travel and timestamps',
@@ -48,21 +51,31 @@ List<Visit> reconstruct(List<Observation> input, {int longGapDays = 30}) {
       ),
     );
     group = [];
+    groupIssues = {};
   }
 
   Observation? previous;
   for (final o in sorted) {
     if (!o.usable) {
-      flush();
-      previous = o;
+      // Keep unresolved evidence separate; it neither assigns a country nor
+      // establishes a transition between the surrounding known observations.
+      if (group.isNotEmpty && o.instant != null) {
+        groupIssues.add(
+          'Unresolved photo evidence: country or date unknown; no country assigned to these photos',
+        );
+      }
       continue;
     }
     final gap = previous?.instant == null
         ? Duration.zero
         : o.instant!.difference(previous!.instant!);
-    if (group.isNotEmpty &&
-        (group.last.code != o.code || gap > Duration(days: longGapDays))) {
+    if (group.isNotEmpty && group.last.code != o.code) {
       flush();
+    }
+    if (group.isNotEmpty && gap > Duration(days: longGapDays)) {
+      groupIssues.add(
+        'Long gap between supporting photos (more than $longGapDays days); continuous presence is unconfirmed',
+      );
     }
     group.add(o);
     previous = o;

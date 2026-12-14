@@ -85,13 +85,20 @@ void main() {
     expect(ScanSnapshot.fromJson(old).allDates, isFalse);
   });
   test(
-    'long gap threshold uses elapsed time without rounding away partial days',
+    'long gap warning uses elapsed time without splitting the country range',
     () {
       final result = reconstruct([
         photo('a', '2025-01-01T12:00:00Z', 'GB'),
         photo('b', '2025-01-31T12:00:01Z', 'GB'),
       ]);
-      expect(result.length, 2);
+      expect(result.length, 1);
+      expect(result.single.issues.join(), contains('Long gap'));
+      expect(result.single.dateStatus, 'Observed');
+      final exact = reconstruct([
+        photo('a', '2025-01-01T12:00:00Z', 'GB'),
+        photo('b', '2025-01-31T12:00:00Z', 'GB'),
+      ]);
+      expect(exact.single.issues.join(), isNot(contains('Long gap')));
     },
   );
   test(
@@ -275,22 +282,39 @@ void main() {
       contains('arrival and departure unknown'),
     );
   });
-  test('long gaps split even the same country; missing GPS is a barrier', () {
-    expect(
-      reconstruct([
-        photo('a', '2025-01-01T12:00:00Z', 'GB'),
-        photo('b', '2025-03-01T12:00:00Z', 'GB'),
-      ]).length,
-      2,
-    );
-    expect(
-      reconstruct([
-        photo('a', '2025-01-01T12:00:00Z', 'GB'),
-        photo('b', '2025-01-02T12:00:00Z', null),
-        photo('c', '2025-01-03T12:00:00Z', 'GB'),
-      ]).length,
-      2,
-    );
+  test('May to September Italy evidence forms one row before another country', () {
+    final observations = [
+      photo('a', '2022-05-03T12:00:00Z', 'IT'),
+      photo('b', '2022-07-15T12:00:00Z', 'IT'),
+      photo('c', '2022-09-20T12:00:00Z', 'IT'),
+      photo('d', '2022-10-01T12:00:00Z', 'GB'),
+      photo('e', '2022-12-01T12:00:00Z', 'IT'),
+    ];
+    final data = scanData(observations.reversed.toList());
+    final result = visibleVisits(data);
+    expect(result.map((v) => v.code), ['IT', 'GB', 'IT']);
+    expect(result.first.start, '2022-05-03');
+    expect(result.first.end, '2022-09-20');
+    expect(result.first.evidenceIds.length, 3);
+    expect(result.first.dateStatus, 'Observed');
+    expect(result.first.issues.join(), contains('Long gap'));
+    expect(historyCsv(result, data), contains('"2022-05-03","2022-09-20"'));
+    for (final id in result.first.evidenceIds) {
+      expect(observationsCsv(result, data), contains(id));
+    }
+  });
+  test('missing GPS does not split or acquire the surrounding country', () {
+    final unknown = photo('b', '2025-01-02T12:00:00Z', null);
+    final result = reconstruct([
+      photo('a', '2025-01-01T12:00:00Z', 'GB'),
+      unknown,
+      photo('c', '2025-01-03T12:00:00Z', 'GB'),
+    ]);
+    expect(result.length, 1);
+    expect(result.single.evidenceIds.length, 2);
+    expect(result.single.evidenceIds, isNot(contains(unknown.id)));
+    expect(result.single.issues.join(), contains('Unresolved photo evidence'));
+    expect(unknown.code, isNull);
     expect(reconstruct([photo('b', '2025-01-02T12:00:00Z', null)]), isEmpty);
   });
   test(
