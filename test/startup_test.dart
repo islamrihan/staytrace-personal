@@ -1,6 +1,5 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:staytrace/core/models.dart';
@@ -51,7 +50,7 @@ void main() {
       final dynamic state = tester.state(find.byType(TravelHome));
       expect(state.error, isNull);
       expect(state.ready, isTrue);
-      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(state.loading, isFalse);
       expect(find.text('Entire photo library — all dates'), findsOneWidget);
     });
   }
