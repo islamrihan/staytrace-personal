@@ -1,7 +1,6 @@
-import 'dart:convert';
 import 'dart:io';
-import 'dart:isolate';
 import '../core/models.dart';
+import 'background.dart';
 
 /// New generations are committed by rename. A failed save never removes the
 /// preceding generation. Corruption is surfaced, never silently reset to empty.
@@ -30,12 +29,12 @@ class LocalStore {
       return TravelData();
     }
     final text = await files.first.readAsString();
-    return Isolate.run(() => TravelData.fromJson(jsonDecode(text)));
+    return decodeTravelDataInBackground(text);
   }
 
   Future<void> save(TravelData data) async {
     await directory.create(recursive: true);
-    final text = await Isolate.run(() => jsonEncode(data.toJson()));
+    final text = await encodeTravelDataInBackground(data);
     final name =
         '${directory.path}${Platform.pathSeparator}travel-${DateTime.now().microsecondsSinceEpoch}.json';
     final pending = File('$name.pending');

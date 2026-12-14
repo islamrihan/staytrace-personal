@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'dart:io';
-import 'dart:isolate';
 // Maintain compatibility with Flutter 3.38–3.50 while Material is extracted.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
@@ -14,6 +13,7 @@ import 'core/models.dart';
 import 'core/reconstruct.dart';
 import 'services/scanner.dart';
 import 'services/storage.dart';
+import 'services/background.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -93,7 +93,7 @@ class _TravelHomeState extends State<TravelHome> {
   Future<void> initialise() async {
     try {
       final json = await rootBundle.loadString('assets/countries.json');
-      lookup = await Isolate.run(() => CountryLookup.decode(json));
+      lookup = await decodeCountriesInBackground(json);
       if (Platform.isIOS) {
         await const MethodChannel(
           'staytrace/privacy',
@@ -102,7 +102,7 @@ class _TravelHomeState extends State<TravelHome> {
       final directory = await getApplicationSupportDirectory();
       store = LocalStore(Directory('${directory.path}/travel'));
       final loaded = await store!.load();
-      final restoredVisits = await Isolate.run(() => visibleVisits(loaded));
+      final restoredVisits = await reconstructInBackground(loaded);
       data = loaded;
       visits = restoredVisits;
       if (data.scans.isNotEmpty) {
@@ -129,7 +129,7 @@ class _TravelHomeState extends State<TravelHome> {
 
   Future<bool> persist(TravelData next) async {
     try {
-      final nextVisits = await Isolate.run(() => visibleVisits(next));
+      final nextVisits = await reconstructInBackground(next);
       await store!.save(next);
       if (mounted) {
         setState(() {
