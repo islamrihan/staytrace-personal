@@ -59,6 +59,20 @@ In outline:
 
 Refresh the app before the seven-day signing period expires. Keep AltServer available for refresh; do not delete/reinstall the app as a routine refresh, because uninstalling can remove local data. Keep your JSON evidence backups independently.
 
+## Updating an existing personal installation
+
+Keep AltServer running and your iPhone connected and unlocked. Download the
+artifact from the specific new successful workflow run, extract its ZIP in Files,
+then use AltStore **My Apps > +** to select the IPA from that newly extracted
+folder. Use the same Apple Account. Install over the existing app; do not delete
+StayTrace, because uninstalling removes its local records. An older downloaded
+IPA does not contain later fixes, even if the filename is the same.
+
+The December 2026 startup fix moves isolate callbacks outside widget scopes.
+CI checks both a fresh launch and a launch with saved local data, in addition to
+the core evidence tests. On-device photo permission and scan checks remain
+necessary after installation.
+
 ## Sources checked
 
 - Native full-library APIs: https://developer.apple.com/documentation/photokit/fetching-assets

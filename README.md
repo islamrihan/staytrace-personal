@@ -8,7 +8,7 @@ Use a selected period or enable **Entire photo library — all dates**. Full pho
 
 Open **Actions → Build iPhone app (free personal testing) → Run workflow**. Download the StayTrace-iPhone artifact after a successful run. It contains an unsigned IPA for personal signing/installing through AltStore Classic. No Apple signing credentials or photos are needed by the workflow.
 
-See [the step-by-step personal setup guide](docs/IPHONE_PERSONAL_SETUP.md). Free-account installations need refreshing before seven days. Cloud release compilation and all 27 tests have passed. Personal installation, full photo permission and real-library operation still need an iPhone test.
+See [the step-by-step personal setup guide](docs/IPHONE_PERSONAL_SETUP.md). Free-account installations need refreshing before seven days. Cloud release compilation and all 29 tests (including fresh and saved-data startup) have passed. Personal iPhone installation succeeded. The corrected startup build, full photo permission and real-library operation still need an on-device check.
 
 ## Privacy
 
