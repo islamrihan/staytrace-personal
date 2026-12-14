@@ -11,6 +11,8 @@ void main() {
   late Directory directory;
 
   setUp(() async {
+    // Cached asset futures belong to the preceding test's fake async zone.
+    rootBundle.clear();
     directory = await Directory.systemTemp.createTemp('staytrace-startup-');
     binding.defaultBinaryMessenger.setMockMethodCallHandler(
       const MethodChannel('plugins.flutter.io/path_provider'),
@@ -50,7 +52,13 @@ void main() {
       }
       await tester.pump();
       expect(state.error, isNull);
-      expect(state.ready, isTrue);
+      expect(
+        state.ready,
+        isTrue,
+        reason:
+            'lookup loaded: ${state.lookup != null}; '
+            'store opened: ${state.store != null}',
+      );
       expect(state.loading, isFalse);
       expect(find.text('Entire photo library — all dates'), findsOneWidget);
     });
