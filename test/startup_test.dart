@@ -36,18 +36,19 @@ void main() {
         });
       }
       await tester.pumpWidget(const StayTraceApp());
-      // Real isolate work must run outside the widget test's fake async zone.
-      await tester.runAsync(() async {
-        final dynamic state = tester.state(find.byType(TravelHome));
-        for (var attempt = 0; attempt < 600; attempt++) {
-          if (state.ready == true || state.error != null) {
-            return;
-          }
-          await Future<void>.delayed(const Duration(milliseconds: 50));
-        }
-      });
-      await tester.pump();
       final dynamic state = tester.state(find.byType(TravelHome));
+      // Allow real isolate/file work, then flush the fake-zone continuations
+      // created by initState and platform-channel callbacks on each frame.
+      for (var attempt = 0; attempt < 600; attempt++) {
+        if (state.ready == true || state.error != null) {
+          break;
+        }
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 50)),
+        );
+        await tester.pump();
+      }
+      await tester.pump();
       expect(state.error, isNull);
       expect(state.ready, isTrue);
       expect(state.loading, isFalse);
